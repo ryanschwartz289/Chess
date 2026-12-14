@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { engineMove, fetchChecklist, fetchGame, loadFen, playMove, resetGame, selectSquare, undoMove } from "./api";
+import { engineMove, fetchGame, loadFen, playMove, resetGame, selectSquare, undoMove } from "./api";
 import { Board } from "./Board";
 import { PieceArt } from "./pieces";
-import type { ChecklistItem, GameState, LegalMove, Notice, Piece, PieceType } from "./types";
+import type { Color, GameState, HistoryMove, LegalMove, Notice, Piece, PieceType } from "./types";
 
 const PROMOTIONS: PieceType[] = ["q", "r", "b", "n"];
 const PROMOTION_NAMES: Record<PieceType, string> = {
@@ -34,21 +34,46 @@ function statusText(game: GameState) {
   return `${who} to move.`;
 }
 
-function moveRows(history: string[]) {
-  const rows: { n: number; white: string; black: string }[] = [];
+function moveRows(history: HistoryMove[]) {
+  const rows: { n: number; white: HistoryMove; black: HistoryMove | null }[] = [];
   for (let index = 0; index < history.length; index += 2) {
     rows.push({
       n: index / 2 + 1,
       white: history[index],
-      black: history[index + 1] ?? "",
+      black: history[index + 1] ?? null,
     });
   }
   return rows;
 }
 
+function MoveText({ move, color }: { move: HistoryMove; color: Color }) {
+  if (move.castle) {
+    return (
+      <span className="san">
+        {move.castle === "K" ? "O-O" : "O-O-O"}
+        {move.suffix}
+      </span>
+    );
+  }
+  return (
+    <span className="san">
+      {move.piece !== "p" && <PieceArt type={move.piece} color={color} className="mini-piece" />}
+      {move.file}
+      {move.rank}
+      {move.capture ? "×" : ""}
+      {move.to}
+      {move.promotion && (
+        <>
+          =<PieceArt type={move.promotion} color={color} className="mini-piece" />
+        </>
+      )}
+      {move.suffix}
+    </span>
+  );
+}
+
 export function App() {
   const [game, setGame] = useState<GameState | null>(null);
-  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [targets, setTargets] = useState<LegalMove[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -75,9 +100,8 @@ export function App() {
 
   async function refresh() {
     try {
-      const [next, list] = await Promise.all([fetchGame(), fetchChecklist()]);
+      const next = await fetchGame();
       setGame(next);
-      setChecklist(list.items);
       setOffline(false);
       if (document.activeElement !== fenRef.current) setFenDraft(next.fen);
     } catch {
@@ -116,8 +140,6 @@ export function App() {
     }
     try {
       remember(await playMove(from, to, promotion));
-      const list = await fetchChecklist();
-      setChecklist(list.items);
     } catch (error) {
       setNotice({
         level: "error",
@@ -147,18 +169,7 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="mast">
-        <div>
-          <h1>Chess</h1>
-          <p>The board is finished. The rules are in <code>engine/rules.py</code>.</p>
-        </div>
-      </header>
-
       <section className="stage">
-        {offline && (
-          <p className="banner error">The Python server is not running. Start it with <code>scripts/dev.sh</code>.</p>
-        )}
-        {game?.result_detail && <p className="banner result">{statusText(game)}</p>}
         <Board
           pieces={game?.pieces ?? []}
           selected={selected}
@@ -177,7 +188,11 @@ export function App() {
           <span className={game?.turn === "b" ? "disc black" : "disc"} />
           <strong>{game ? statusText(game) : "Loading the board…"}</strong>
         </div>
+        {game?.opening && <p className="opening">{game.opening}</p>}
 
+        {offline && (
+          <p className="banner error">The Python server is not running. Start it with <code>scripts/dev.sh</code>.</p>
+        )}
         {notice && <p className={`banner ${notice.level}`}>{notice.text}</p>}
         {game?.rules_error && <p className="banner error">{game.rules_error}</p>}
 
@@ -227,34 +242,18 @@ export function App() {
         <div className="moves">
           <h2>Moves</h2>
           {rows.length === 0 ? (
-            <p className="muted">Moves land here once a move is played. They show in UCI, like e2e4.</p>
+            <p className="muted">No moves yet.</p>
           ) : (
             <ol>
               {rows.map((row) => (
                 <li key={row.n}>
-                  <span>{row.n}.</span>
-                  <span>{row.white}</span>
-                  <span>{row.black}</span>
+                  <span className="num">{row.n}.</span>
+                  <MoveText move={row.white} color="w" />
+                  {row.black ? <MoveText move={row.black} color="b" /> : <span />}
                 </li>
               ))}
             </ol>
           )}
-        </div>
-
-        <div className="checks">
-          <h2>Your functions</h2>
-          <ul>
-            {checklist.map((item) => (
-              <li key={item.id} className={item.state}>
-                <span className="mark" aria-hidden="true" />
-                <span>
-                  <strong>{item.title}</strong>
-                  <code>{item.where}</code>
-                  <em>{item.detail}</em>
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
         <p className="credit">Pieces by Cburnett, CC BY-SA 3.0.</p>
       </aside>

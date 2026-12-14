@@ -41,26 +41,27 @@ button:hover { border-color: rgba(226, 177, 90, 0.7); }
 
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 640px) minmax(260px, 340px);
-  grid-template-areas:
-    "mast mast"
-    "stage side";
-  gap: 28px 32px;
-  justify-content: center;
-  align-items: start;
-  padding: 28px 24px 56px;
-  max-width: 1180px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px 20px;
+  align-items: center;
+  width: min(100%, calc(100vh - 24px + 316px));
+  height: 100vh;
   margin: 0 auto;
+  padding: 12px 16px;
+  overflow: hidden;
 }
 
-.mast { grid-area: mast; }
-.stage { grid-area: stage; min-width: 0; }
-.side { grid-area: side; display: flex; flex-direction: column; gap: 16px; }
+.stage { min-width: 0; display: flex; justify-content: flex-end; }
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
 
-h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 560; margin: 0; }
-h1 { font-size: 3rem; letter-spacing: -0.03em; line-height: 0.95; }
-h2 { font-size: 1.15rem; }
-.mast p { margin: 8px 0 0; color: var(--muted); }
+h2 { font-family: Fraunces, Georgia, serif; font-weight: 560; margin: 0; font-size: 1.05rem; }
 
 code {
   font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -72,8 +73,8 @@ code {
   grid-template-columns: 1.4rem minmax(0, 1fr);
   grid-template-rows: auto 1.4rem;
   gap: 8px 6px;
-  width: min(100%, 68vh, 640px);
-  padding: 18px 18px 12px 10px;
+  width: min(100%, calc(100vh - 24px), calc(100vw - 332px));
+  padding: 12px 12px 8px 6px;
   background: var(--frame);
   border-radius: 18px;
   box-shadow:
@@ -168,8 +169,8 @@ code {
 
 .ghost {
   position: fixed;
-  width: 78px;
-  height: 78px;
+  width: 12vh;
+  height: 12vh;
   transform: translate(-50%, -58%);
   z-index: 5;
   pointer-events: none;
@@ -177,6 +178,13 @@ code {
 
 .turn { display: flex; align-items: center; gap: 12px; min-height: 2.4rem; }
 .turn strong { font-size: 1.15rem; font-weight: 600; }
+.opening {
+  margin: 0;
+  color: var(--gold);
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
 
 .disc {
   width: 18px;
@@ -215,36 +223,37 @@ code {
   font-size: 0.72rem;
 }
 
-.moves ol, .checks ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.moves {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 10px 8px;
+}
+.moves ol { list-style: none; margin: 8px 0 0; padding: 0; }
 .moves li {
   display: grid;
-  grid-template-columns: 2rem 1fr 1fr;
-  gap: 8px;
-  padding: 4px 0;
-  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
+  grid-template-columns: 1.6rem 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 0.98rem;
 }
-.moves { max-height: 180px; overflow: auto; }
+.moves li:nth-child(odd) { background: rgba(255, 255, 255, 0.035); }
+.moves .num { color: var(--muted); font-size: 0.82rem; }
+.san { display: inline-flex; align-items: center; gap: 1px; min-width: 0; }
+.mini-piece {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: none;
+  filter: brightness(0) invert(0.92);
+}
 .muted { color: var(--muted); margin: 8px 0 0; }
-
-.checks li {
-  display: grid;
-  grid-template-columns: 14px 1fr;
-  gap: 10px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
-.checks li strong, .checks li code, .checks li em { display: block; }
-.checks li code, .checks li em { color: var(--muted); font-style: normal; font-size: 0.78rem; }
-.mark {
-  width: 10px;
-  height: 10px;
-  margin-top: 5px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--muted);
-}
-.checks li.ready .mark { background: var(--ok); box-shadow: none; }
-.checks li.error .mark { background: var(--danger); box-shadow: none; }
 
 .modal-back {
   position: fixed;
@@ -277,14 +286,16 @@ code {
 .credit { margin: 4px 0 0; color: var(--muted); font-size: 0.72rem; }
 .texty { background: transparent; }
 
-@media (max-width: 980px) {
+@media (max-width: 860px) {
   .page {
-    grid-template-columns: minmax(0, 640px);
-    grid-template-areas:
-      "mast"
-      "stage"
-      "side";
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    align-items: start;
   }
-  .frame { width: min(100%, 68vh); }
-  h1 { font-size: 2.4rem; }
+  .stage { justify-content: center; }
+  .frame { width: min(100%, calc(100vh - 220px), 640px); }
+  .side { max-height: none; }
 }
