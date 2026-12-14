@@ -1,0 +1,5 @@
+Staunton chess pieces by Colin M.L. Burnett (Cburnett).
+
+These SVGs are the cburnett set used by Lichess and published on Wikimedia Commons.
+They are licensed under Creative Commons Attribution-ShareAlike 3.0:
+https://creativecommons.org/licenses/by-sa/3.0/
