@@ -226,15 +226,23 @@ def get_king_psuedo_legal_moves(board: Board, square: int, piece: Piece) -> list
     # castling
     if piece.color is Color.WHITE:
         if square == geo.parse_square("e1"):
-            if "K" in board.castling:
+            if "K" in board.castling and board.piece_at(
+                geo.parse_square("h1")
+            ) == Piece(Color.WHITE, PieceType.ROOK):
                 moves = pseudo_castling_helper(board, square, 1, moves)
-            if "Q" in board.castling:
+            if "Q" in board.castling and board.piece_at(
+                geo.parse_square("a1")
+            ) == Piece(Color.WHITE, PieceType.ROOK):
                 moves = pseudo_castling_helper(board, square, -1, moves)
     else:
-        if square == geo.parse_square("e8"):
+        if square == geo.parse_square("e8") and board.piece_at(
+            geo.parse_square("h8")
+        ) == Piece(Color.BLACK, PieceType.ROOK):
             if "k" in board.castling:
                 moves = pseudo_castling_helper(board, square, 1, moves)
-            if "q" in board.castling:
+            if "q" in board.castling and board.piece_at(
+                geo.parse_square("a8")
+            ) == Piece(Color.BLACK, PieceType.ROOK):
                 moves = pseudo_castling_helper(board, square, -1, moves)
     return moves
 
@@ -482,7 +490,7 @@ def legal_moves(board: Board, square: int | None = None) -> list[Move]:
             piece.type is PieceType.KING and abs(move_from_file - move_to_file) == 2
         ):  # castling
             middle_file = (move_from_file + move_to_file) // 2
-            middle_square = geo.make_square(middle_file, move.from_square)
+            middle_square = geo.make_square(middle_file, geo.rank_of(move.from_square))
             if (
                 not is_in_check(board, piece.color)
                 and not test_check(board, piece, Move(move.from_square, middle_square))
